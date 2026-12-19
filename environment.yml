@@ -11,10 +11,10 @@ dependencies:
   - jupyter-book==2.1.5
   - pydot==1.4.2
   - graphviz==7.1.0
-  - onnx
+  - onnx=1.22
   - onnxscript
   - onnxoptimizer
-  - pytorch
+  - pytorch=2.12
   - tensorflow=2.21
   - keras=3.12
   - numpy<2

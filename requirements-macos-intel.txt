@@ -1,0 +1,21 @@
+# CPython 3.11 on Intel macOS. Use environment.yml on the Linux build host.
+jupyterlab
+nbconvert
+ipykernel
+scikit-learn==1.9.1
+numpy==1.26.4
+pandas==2.3.3
+tensorflow==2.16.2
+keras==3.12.0
+torch==2.2.2
+onnx==1.16.2
+onnxscript==0.1.0
+onnxoptimizer==0.4.2
+pydot
+hls4ml[profiling,onnx,snn] @ git+https://github.com/fastmachinelearning/hls4ml.git@f6353bbfecd70ff0c884b95ccb70085fc5403261
+qkeras-v3 @ git+https://github.com/fastmachinelearning/qkerasV3.git@34a7c20cbd3a58e31b980cc5883f6b7fe41a9f33
+brevitas==0.13.4
+qonnx==1.0.0
+conifer==1.8
+pysr==1.5.4
+xgboost==1.7.5
