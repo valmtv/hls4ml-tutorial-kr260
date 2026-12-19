@@ -9,3 +9,5 @@ hls4ml_prjs/
 data/
 models/
 6_more_models/outputs/
+.venv/
+.runs/

@@ -2,7 +2,10 @@ name: hls4ml-tutorial
 channels:
   - conda-forge
 dependencies:
-  - python=3.10.16
+  - python=3.11
+  - pip
+  - ipykernel
+  - nbconvert
   - jupyterhub
   - jupyterlab
   - jupyter-book==2.1.5
@@ -12,13 +15,16 @@ dependencies:
   - onnxscript
   - onnxoptimizer
   - pytorch
-  - tensorflow>=2.19
+  - tensorflow=2.21
+  - keras=3.12
+  - numpy<2
+  - pandas<3
   - scikit-learn
   - pip:
-      - hls4ml[keras-v3,qkeras-v3,onnx,sr,profiling,snn] @ git+https://github.com/fastmachinelearning/hls4ml.git
-      - git+https://github.com/fastmachinelearning/qkerasV3.git
-      - brevitas
-      - qonnx
+      - hls4ml[keras-v3,qkeras-v3,onnx,sr,profiling,snn] @ git+https://github.com/fastmachinelearning/hls4ml.git@f6353bbfecd70ff0c884b95ccb70085fc5403261
+      - git+https://github.com/fastmachinelearning/qkerasV3.git@34a7c20cbd3a58e31b980cc5883f6b7fe41a9f33
+      - brevitas==0.13.4
+      - qonnx==1.0.0
       - conifer==1.8
       - pysr==1.5.4
       - xgboost==1.7.5
