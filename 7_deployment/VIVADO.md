@@ -2,6 +2,10 @@
 
 In 7a, choose `flow = 'gui'` to wire the system yourself. The notebook pauses after packaging the IP. For an automated build choose `flow = 'tcl'`. Both paths use the same hardware and packaging checks.
 
+[Open the Vivado diagram at full size](../images/kr260-vivado.svg) to read the port names as you wire the design.
+
+![KR260 jet classifier in Vivado IP Integrator](../images/kr260-vivado.svg)
+
 ## Wire the design
 
 1. Open Vivado 2026.1 on the build host. Create an RTL project called **kr260** in the exact `project` directory printed by 7a. Clear **Create project subdirectory** so the file is `project/kr260.xpr`. Choose the KR260 SOM 1.1 with the KR260 carrier 1.1 on both connectors.
