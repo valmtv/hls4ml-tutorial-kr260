@@ -2,29 +2,30 @@
 set -euo pipefail
 
 deployment_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-tutorial_dir=$(dirname -- "$deployment_dir")
-kernel_project="$tutorial_dir/hls4ml_prjs/jet_kv260"
+kernel_project=${1:?Pass the absolute run directory from Part 7a}
 hls_dir="$kernel_project/vitis_workspace/myproject"
-hls_work_dir="$hls_dir/hls_2026_1_check"
-build_root="$tutorial_dir/hls4ml_prjs/jet_kr260"
+hls_work_dir="$hls_dir/kernel"
+build_dir="$kernel_project/vivado"
 
 command -v vitis-run >/dev/null
 command -v vivado >/dev/null
-for artifact in "$hls_work_dir/hls/syn/report/csynth.rpt" "$kernel_project/export/test.npz"; do
+for artifact in "$hls_work_dir/hls/syn/report/csynth.rpt" "$kernel_project/export/inputs.npz"; do
     if [[ ! -s "$artifact" ]]; then
-        printf 'Missing %s. Complete 5a in CPU mode and the HLS synthesis check first.\n' "$artifact" >&2
+        printf 'Missing %s. Run the prediction and synthesis cells in 7a first.\n' "$artifact" >&2
         exit 1
     fi
 done
 
-mkdir -p "$build_root"
-build_dir=$(mktemp -d "$build_root/build.XXXXXX")
+if [[ -e "$build_dir" ]]; then
+    mv "$build_dir" "$kernel_project/previous-$(date +%s)-$$"
+fi
+mkdir "$build_dir"
 printf 'KR260 build directory: %s\n' "$build_dir"
 ip_archive="$build_dir/accelerator.zip"
-package_config="$hls_dir/kr260_package.${build_dir##*.}.cfg"
+package_config="$hls_dir/kr260_package.cfg"
 trap 'rm -f -- "$package_config"' EXIT
 
-# Preserve the original HLS sources and the configuration used by 5a.
+# Preserve the original HLS sources and the configuration used by 7a.
 sed -e 's/^package\.output\.format=.*/package.output.format=ip_catalog/' \
     "$hls_dir/hls_kernel_config_csim.cfg" > "$package_config"
 printf '\npackage.output.file=%s\n' "$ip_archive" >> "$package_config"
@@ -40,9 +41,9 @@ python3 -m zipfile -e "$ip_archive" "$build_dir/ip_repo"
         -tclargs "$build_dir"
 ) 2>&1 | tee "$build_dir/build.log"
 
-cp "$kernel_project/export/test.npz" "$deployment_dir/validate_kr260.py" "$build_dir/overlay/"
+cp "$kernel_project/export/inputs.npz" "$deployment_dir/kr260.py" "$deployment_dir/7b_deployment.ipynb" "$build_dir/overlay/"
 (
     cd "$build_dir/overlay"
-    python3 -m zipfile -c "$build_dir/kr260.zip" system.bit system.hwh test.npz validate_kr260.py
+    python3 -m zipfile -c "$build_dir/kr260.zip" system.bit system.hwh inputs.npz kr260.py 7b_deployment.ipynb
 )
 printf '\nBoard package: %s/kr260.zip\n' "$build_dir"

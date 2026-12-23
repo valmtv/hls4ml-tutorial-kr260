@@ -1,6 +1,12 @@
-# KV260 migration and validation record
+# Migrating the deployment lesson to KR260
 
-This fork starts at upstream tutorial `7a87d76`. The eleven active upstream lessons remain Jupyter notebooks. Parts 5a, 5b and 6c add a neural-network deployment and two board checks. The archived PYNQ-Z2 notebooks and the separate original tutorial checkout are outside the active course. The 2023 standalone pruning exercise is absent from the upstream baseline.
+The original Part 7 assumed a PYNQ-Z2 and a QKeras checkpoint from an older course. The KR260 version uses the Part 1a Keras jet tagger. The hls4ml template generates the AXI master kernel for the shared K26 device. The board-specific design in `7_deployment/build_kr260.tcl` selects the KR260 SOM and carrier, connects DDR and control, and checks setup and hold slack.
+
+The lab validated this design with AMD 2026.1 using the scripts preserved in commit `0d97a17`. All 1,024 decisions matched the C++ reference, with zero maximum score difference and 78.81% accuracy on that batch. The student notebooks now separate board inference from host validation. Each training run can give different accuracy.
+
+## Earlier KV260 development notes
+
+The results below refer to the earlier folder layout in that commit.
 
 ## Run evidence
 
@@ -23,13 +29,3 @@ On an Intel Mac, the host runs used fresh Python 3.11 Jupyter kernels, Apple Cla
 All twelve host notebooks completed in CPU mode across individual runs. Local runs skipped the optional Graphviz diagrams because `dot` was unavailable. On Intel macOS, `uv pip check` flags the XGBoost 1.7.5 wheel's internal CPython 3.8 tag. Its native x86-64 library loaded and completed training and conversion under Python 3.11.
 
 The Part 5a comparison includes quantization effects. Part 5b uses the exact compiled reference saved in 5a. The board test requires all 1,024 class decisions to agree with that reference and checks every score to within 1e-6.
-
-## Lab acceptance checklist
-
-- [ ] Create the Linux environment and run the host notebooks in Jupyter in CPU mode. Record any results that differ from the local runs.
-- [ ] Prepare the deployment for the lab's **KR260**. Check for a compatible KR260 Vitis platform for Part 5 and use Conifer's KR260 configuration for Part 6. The current build instructions describe the KV260 implementation.
-- [ ] Run 5a with synthesis enabled once the KR260 platform is ready. Record requested and linked clock, routed worst slack, LUT, FF, DSP and BRAM usage. Keep the reports with the ZIP.
-- [ ] Extract the ZIP on the board and run 5b in the lab's PYNQ 3.0.1 kernel. Keep the output scores, accuracy, class agreement, maximum error and measured accelerator throughput.
-- [ ] Run the other synthesis exercises on the build host. Check the Part 1c and Part 3a reports use matching framework and clock. Verify availability of AMD simulation libraries for 6b. Check Conifer's separate place-and-route results and run 6c from its own archive.
-
-The [VitisUnified documentation](https://fastmachinelearning.org/hls4ml/backend/vitis_unified.html) and the [pinned backend](https://github.com/fastmachinelearning/hls4ml/blob/f6353bbfecd70ff0c884b95ccb70085fc5403261/hls4ml/backends/vitis_unified/vitis_unified_backend.py) describe the supported hardware flow. CPU results do not establish device fit, timing closure or board compatibility.

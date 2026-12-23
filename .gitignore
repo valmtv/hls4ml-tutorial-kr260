@@ -11,3 +11,5 @@ models/
 6_more_models/outputs/
 .venv/
 .runs/
+exports/
+7_deployment/kr260_predictions.npz

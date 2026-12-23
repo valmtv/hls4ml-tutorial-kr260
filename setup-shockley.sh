@@ -9,9 +9,9 @@ kernel_env="$HOME/.venvs/hls4ml-shockley"
 python3 -m venv "$kernel_env"
 kernel_python="$kernel_env/bin/python"
 
-# Versions used by the fork's tested Keras path. The notebook server has its own environment.
+# Keras and fixed-point conversion for Parts 1a, 1c and 7.
 "$kernel_python" -m pip install \
-    ipykernel \
+    ipykernel jupyterlab \
     'numpy==1.26.4' \
     pandas \
     scikit-learn \
