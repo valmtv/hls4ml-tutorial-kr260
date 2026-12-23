@@ -45,11 +45,33 @@ ssh -N -L 127.0.0.1:8873:127.0.0.1:8888 account@host
 
 Open [JupyterLab on the host](http://127.0.0.1:8873/lab) and use the token printed in the host terminal. Leave both terminals open. In 7a, use the [Vivado GUI](7_deployment/VIVADO.md) or the automated Tcl route. The older `HLS4ML_BUILD` flag controls other chapters and should stay unset for this route.
 
+## Run the full host tutorial
+
+In a terminal on the host, activate the environment and run the notebooks in lesson order. The terminal runner starts its own kernels. JupyterLab only needs to be running when you want to use the browser.
+
+```bash
+source ~/.venvs/hls4ml-shockley/bin/activate
+bash run-tutorial.sh all
+```
+
+| Stage | Lessons | Where |
+| --- | --- | --- |
+| Train and convert the jet classifiers | 1a, 1b, 1c, 2a, 2b | Host |
+| Explore reuse, profiling, CNNs and spiking networks | 3a, 3b, 4a, 4b | Host |
+| Train trees and fit symbolic expressions | 6a, 6b | Host |
+| Build the Keras and QKeras overlays | 7a twice | Host |
+| Run each overlay | 7b from each ZIP | KR260 |
+| Compare the returned predictions | 7c | Host |
+
+The first four rows run automatically. Parts 1–6 use their default model selections with optional hardware builds disabled. Only 7a invokes Vitis and Vivado. The separate [6c exercise](6_more_models/6c_validate_bdt.ipynb) needs a KV260 and the Conifer overlay from 6a. Keep it separate from the KR260 lab. Archived notebooks use older environments.
+
+Part 4a downloads SVHN and 6b installs Julia on first use. These lessons can take time. If a lesson fails, fix the error and resume from its ID, for example `bash run-tutorial.sh all 4a`. If training is complete, use `bash run-tutorial.sh both` to start at 7a.
+
 ## Compare two designs
 
 Run 7a once per model with a fresh kernel. Choose `keras` and then `qkeras` in the first cell, keeping the data split, 100 MHz clock and reuse factor of 16 fixed. Use a separate folder on the board for each ZIP. Part 7c reads all returned predictions and compares accuracy, throughput and resource use.
 
-To execute the same host notebooks from a terminal, activate the environment and use the following commands. The two Vivado builds run sequentially. Open the executed copies under `executed/hls4ml-shockley/`. Use `bash run-tutorial.sh both` to rebuild from the two existing checkpoints, or replace `both` with `keras` or `qkeras` for one model.
+For a shorter route focused on deployment, `build` runs 1a, 1c, 2a and 7a twice. The two Vivado builds run sequentially. Open the executed copies under `executed/hls4ml-shockley/`. Use `bash run-tutorial.sh both` to rebuild from the two existing checkpoints, or replace `both` with `keras` or `qkeras` for one model.
 
 ```bash
 source ~/.venvs/hls4ml-shockley/bin/activate
@@ -66,11 +88,23 @@ Use the KR260 running [Kria-PYNQ](https://github.com/Xilinx/Kria-PYNQ) assigned 
 ssh -N -L 127.0.0.1:19090:BOARD_IP:9090 account@host
 ```
 
-Open [JupyterLab on the board](http://127.0.0.1:19090/lab) and sign in with the lab credentials. The ZIP from Part 7a contains the board notebook, driver, input batch and matching hardware files. Follow the extraction instructions at the end of 7a. Before programming the FPGA, confirm the board is free.
+Open [JupyterLab on the board](http://127.0.0.1:19090/lab) and sign in with the lab credentials. The ZIP from Part 7a contains the board notebook, driver, input batch and matching hardware files. Before programming the FPGA, confirm the board is free.
+
+1. **Host → laptop.** In host JupyterLab, find the `kr260.zip` printed by [7a](7_deployment/7a_bitstream.ipynb) or the terminal runner. Right-click it and choose **Download**. Transfer one model at a time so both archives keep the same name.
+2. **Laptop → KR260.** In board JupyterLab, create a new folder for this model, open it and upload `kr260.zip`. In a temporary Python notebook in that folder, run the cell below.
+
+   ```python
+   from zipfile import ZipFile
+   with ZipFile("kr260.zip") as package:
+       package.extractall()
+   ```
+
+3. **KR260.** Refresh the file browser. Open the extracted `7b_deployment.ipynb` with the PYNQ kernel and choose **Run → Run All Cells**. Keep the hardware files, driver and inputs together. Download the printed `jet_*_predictions.npz` and shut down the kernel. Repeat in another empty folder for the second model.
+4. **Laptop → host.** Upload each prediction file unchanged to `7_deployment/` beside [7c](7_deployment/7c_validation.ipynb). Keep the original host build directories. Run 7c or `bash run-tutorial.sh validate`. Check the FPGA scores against the fixed-point reference for each model, then compare classification accuracy and throughput.
 
 ## Explore the other lessons
 
-Part 1b trains a PyTorch model. Parts 2–4 explore quantization, reuse, profiling and other architectures. Part 6 covers decision trees and symbolic regression. The Conifer deployment in Part 6 targets a separate KV260 design. The Linux setup includes the host packages for these chapters. PySR downloads Julia on first use. NeuroBench metrics in 4b are optional. The Conda environment is also available.
+Part 1b trains a PyTorch model. Parts 2–4 explore quantization, reuse, profiling and other architectures. Part 6 covers decision trees and symbolic regression. The Conifer deployment in Part 6 targets a separate KV260 design. The Linux setup includes the host packages for these chapters. PySR downloads Julia on first use. NeuroBench metrics in 4b and Graphviz (`dot`) diagrams are optional and skipped when unavailable. PYNQ comes from the board image. The Conda environment is also available.
 
 ```bash
 conda env create -f environment.yml
