@@ -4,6 +4,8 @@ How do we get from a trained neural network to a prediction on an FPGA? We'll tr
 
 This fork adapts the [hls4ml tutorial](https://github.com/fastmachinelearning/hls4ml-tutorial) for the KR260. The original Part 7 used a QKeras checkpoint from an older course and a PYNQ-Z2. Choose the Keras baseline from Part 1a or the quantization-aware model from Part 2a. The three original notebooks remain in `archived/`.
 
+We tested the Tcl build with Vitis and Vivado 2026.1 on Linux and ran both models on a KR260. For each model, all 1,024 predicted classes matched the fixed-point C++ reference and all five scores per jet agreed within `1e-6`. Your classification accuracy can vary with training.
+
 ## Which notebook do I open?
 
 | Lesson | Where | What you'll do |
