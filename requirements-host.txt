@@ -1,0 +1,23 @@
+# Linux x86-64, Python 3.12. AMD tools and PYNQ are supplied by the lab.
+ipykernel
+jupyterlab
+nbconvert
+numpy==1.26.4
+pandas<3
+scikit-learn
+scipy
+matplotlib
+pydot
+tensorflow==2.16.2
+keras==3.12.0
+hls4ml[keras-v3,profiling,onnx,snn] @ git+https://github.com/fastmachinelearning/hls4ml.git@f6353bbfecd70ff0c884b95ccb70085fc5403261
+qkeras-v3 @ git+https://github.com/fastmachinelearning/qkerasV3.git@34a7c20cbd3a58e31b980cc5883f6b7fe41a9f33
+torch @ https://download.pytorch.org/whl/cpu/torch-2.6.0%2Bcpu-cp312-cp312-linux_x86_64.whl
+onnx==1.17.0
+onnxscript==0.1.0
+onnxoptimizer==0.4.2
+brevitas==0.13.4
+qonnx==1.0.0
+conifer==1.8
+pysr==1.5.4
+xgboost==1.7.5

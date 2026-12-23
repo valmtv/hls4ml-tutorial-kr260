@@ -28,6 +28,7 @@ project:
     - file: 6_more_models/6b_symbolic_regression.ipynb
     - file: 6_more_models/6c_validate_bdt.ipynb
     - file: 7_deployment/7a_bitstream.ipynb
+    - file: 7_deployment/VIVADO.md
     - file: 7_deployment/7b_deployment.ipynb
     - file: 7_deployment/7c_validation.ipynb
 site:

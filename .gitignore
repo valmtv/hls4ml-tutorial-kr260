@@ -13,3 +13,5 @@ models/
 .runs/
 exports/
 7_deployment/kr260_predictions.npz
+7_deployment/jet_*_predictions.npz
+executed/

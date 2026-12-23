@@ -6,8 +6,8 @@ import numpy as np
 from pynq import allocate
 
 KERNEL = "myproject_axi_master_1"
-INPUT_POINTER = "gmem_in0_ptr_input_layer"
-OUTPUT_POINTER = "gmem_out0_ptr_layer9_out"
+INPUT_POINTER = "gmem_in0_ptr_"
+OUTPUT_POINTER = "gmem_out0_ptr_"
 AP_CTRL = 0x00
 AP_START = 0x01
 AP_DONE = 0x02
@@ -16,7 +16,12 @@ AP_DONE = 0x02
 _active_buffers = []
 
 
-def _pointer_offsets(registers, name):
+def _pointer_offsets(registers, prefix):
+    # Keras may give the input and output layers different suffixes across runs.
+    candidates = [key[:-2] for key in registers if key.startswith(prefix) and key.endswith("_1")]
+    if len(candidates) != 1:
+        raise ValueError(f"Expected one 64-bit pointer with prefix {prefix}, found {candidates}")
+    name = candidates[0]
     return tuple(registers[f"{name}_{word}"]["address_offset"] for word in (1, 2))
 
 
@@ -55,10 +60,10 @@ def predict(overlay, inputs, timeout_seconds=10):
         started = time.monotonic()
         can_release = False
         ip.write(AP_CTRL, AP_START)
+        # Poll continuously to avoid a millisecond of sleep on short batches.
         while not ip.read(AP_CTRL) & AP_DONE:
             if time.monotonic() - started >= timeout_seconds:
                 raise TimeoutError("The FPGA did not finish. Buffers remain allocated until lab recovery.")
-            time.sleep(0.001)
         elapsed = time.monotonic() - started
         can_release = True
         output_buffer.invalidate()

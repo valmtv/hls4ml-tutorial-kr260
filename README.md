@@ -2,7 +2,7 @@
 
 How do we get from a trained neural network to a prediction on an FPGA? We'll train a classifier for particle jets, convert it to fixed-point arithmetic and run it on a Kria KR260. Then we'll compare all five scores for each jet with the predictions we made on the host.
 
-This fork adapts the [hls4ml tutorial](https://github.com/fastmachinelearning/hls4ml-tutorial) for the KR260. The original Part 7 used a QKeras checkpoint from an older course and a PYNQ-Z2. Here we use the Keras model you train in Part 1a. The three original notebooks remain in `archived/`.
+This fork adapts the [hls4ml tutorial](https://github.com/fastmachinelearning/hls4ml-tutorial) for the KR260. The original Part 7 used a QKeras checkpoint from an older course and a PYNQ-Z2. Choose the Keras baseline from Part 1a or the quantization-aware model from Part 2a. The three original notebooks remain in `archived/`.
 
 ## Which notebook do I open?
 
@@ -10,9 +10,10 @@ This fork adapts the [hls4ml tutorial](https://github.com/fastmachinelearning/hl
 | --- | --- | --- |
 | [1a · Getting started with Keras](1_getting_started/1a_train_keras.ipynb) | Host | Download the data, train a network and save its weights and test set. |
 | [1c · Convert to hls4ml](1_getting_started/1c_hls4ml_synth.ipynb) | Host | Select `MODEL_TYPE = 'keras'` and compare predictions after conversion. |
+| [2a · Quantization with QKeras](2_quantization/2a_qkeras.ipynb) | Host | Optional. Train the six-bit model for comparison. |
 | [7a · Bitstream generation](7_deployment/7a_bitstream.ipynb) | Host | Compile a fixed-point reference, synthesize the accelerator and build the KR260 overlay. |
 | [7b · Deployment](7_deployment/7b_deployment.ipynb) | KR260 | Open the copy included in `kr260.zip`, program the FPGA and classify 1,024 jets. |
-| [7c · Validation](7_deployment/7c_validation.ipynb) | Host | Bring back `kr260_predictions.npz` and compare scores, decisions and ROC curves. |
+| [7c · Validation](7_deployment/7c_validation.ipynb) | Host | Bring back each `jet_*_predictions.npz` and compare scores, decisions and ROC curves. |
 
 The host runs the training and FPGA tools. The board runs its own JupyterLab with PYNQ. You can use a browser for both sessions. Keep each notebook in its chapter folder so the relative paths work.
 
@@ -26,7 +27,7 @@ cd hls4ml-tutorial-kv260
 bash setup-shockley.sh
 ```
 
-The script creates a Python environment in `~/.venvs/hls4ml-shockley` and registers the **hls4ml Shockley** kernel for the lessons above. If you already have JupyterLab running, refresh the page and select that kernel.
+The script creates a Python environment in `~/.venvs/hls4ml-shockley` and registers the **hls4ml (hls4ml-shockley)** kernel for the lessons above. If you already have JupyterLab running, refresh the page and select that kernel.
 
 For a new JupyterLab session, run the following from the repository directory. The lab host provides AMD Vitis and Vivado 2026.1 on PATH. If you use another host, load your AMD tools environment first. Part 7a needs the K26 device and the KR260 SOM and carrier board files, version 1.1.
 
@@ -42,7 +43,20 @@ For remote access, open another terminal on your laptop. Replace `account@host` 
 ssh -N -L 127.0.0.1:8873:127.0.0.1:8888 account@host
 ```
 
-Open [JupyterLab on the host](http://127.0.0.1:8873/lab) and use the token printed in the host terminal. Leave both terminals open. The Part 7a notebook runs Vitis and Vivado in batch mode. The older `HLS4ML_BUILD` flag controls other chapters and should stay unset for this route.
+Open [JupyterLab on the host](http://127.0.0.1:8873/lab) and use the token printed in the host terminal. Leave both terminals open. In 7a, use the [Vivado GUI](7_deployment/VIVADO.md) or the automated Tcl route. The older `HLS4ML_BUILD` flag controls other chapters and should stay unset for this route.
+
+## Compare two designs
+
+Run 7a once per model with a fresh kernel. Choose `keras` and then `qkeras` in the first cell, keeping the data split, 100 MHz clock and reuse factor of 16 fixed. Use a separate folder on the board for each ZIP. Part 7c reads all returned predictions and compares accuracy, throughput and resource use.
+
+To execute the same host notebooks from a terminal, activate the environment and use the following commands. The two Vivado builds run sequentially. Open the executed copies under `executed/hls4ml-shockley/`. Use `bash run-tutorial.sh both` to rebuild from the two existing checkpoints, or replace `both` with `keras` or `qkeras` for one model.
+
+```bash
+source ~/.venvs/hls4ml-shockley/bin/activate
+bash run-tutorial.sh build
+# After completing 7b on the board and uploading the results to 7_deployment/
+bash run-tutorial.sh validate
+```
 
 ## Set up the board session
 
@@ -56,7 +70,7 @@ Open [JupyterLab on the board](http://127.0.0.1:19090/lab) and sign in with the 
 
 ## Explore the other lessons
 
-Part 1b trains a PyTorch model. Parts 2–4 explore quantization, reuse, profiling and other architectures. Part 6 covers decision trees and symbolic regression. The Conifer deployment in Part 6 targets a separate KV260 design. For these additional chapters use the full Conda environment.
+Part 1b trains a PyTorch model. Parts 2–4 explore quantization, reuse, profiling and other architectures. Part 6 covers decision trees and symbolic regression. The Conifer deployment in Part 6 targets a separate KV260 design. The Linux setup includes the host packages for these chapters. PySR downloads Julia on first use. NeuroBench metrics in 4b are optional. The Conda environment is also available.
 
 ```bash
 conda env create -f environment.yml
