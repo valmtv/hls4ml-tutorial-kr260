@@ -45,7 +45,11 @@ For remote access, open another terminal on your laptop. Replace `account@host` 
 ssh -N -L 127.0.0.1:8873:127.0.0.1:8888 account@host
 ```
 
-Open [JupyterLab on the host](http://127.0.0.1:8873/lab) and use the token printed in the host terminal. Leave both terminals open. In 7a, use the [Vivado GUI](7_deployment/VIVADO.md) or the automated Tcl route. The older `HLS4ML_BUILD` flag controls other chapters and should stay unset for this route.
+Open [JupyterLab on the host](http://127.0.0.1:8873/lab) and use the token printed in the host terminal. Leave both terminals open. In 7a, use the [Vivado GUI](7_deployment/VIVADO.md) or the automated Tcl route. For an automatic build from the notebook, set `flow = 'tcl'` in 7a or export `JET_FLOW=tcl` before starting JupyterLab. In GUI mode, run one cell at a time. Stop after the IP repository path appears, wire the design and generate the bitstream in Vivado, then close the project and run the export cell.
+
+### Optional synthesis in Parts 1–6
+
+Leave `HLS4ML_BUILD` unset for the KR260 walkthrough. Part 7a runs its own build. To explore the earlier synthesis cells, set `export HLS4ML_BUILD=1` before starting JupyterLab on Linux with `vitis-run` and `vivado` on PATH. These cells target the K26 device. Part 6a requires a separate `build_kv260 = True` choice to build its KV260 overlay. For Part 6b, if automatic detection fails, set `HLS_ROOT` to the AMD installation containing `include/hls_math.h` and `lnx64/lib/csim/libhlsmc++-GCC46.so`.
 
 ## Run the full host tutorial
 
